@@ -37,6 +37,7 @@
 class Article < ApplicationRecord
   include PgSearch::Model
   include LlmFormattable
+  include ArticleCategorizable
   include ArticleEventDispatcher
   include ArticleVersionable
 
@@ -52,7 +53,6 @@ class Article < ApplicationRecord
              inverse_of: :associated_articles,
              optional: true
   belongs_to :account
-  belongs_to :category, optional: true
   belongs_to :portal
   belongs_to :author, class_name: 'User', inverse_of: :articles
 

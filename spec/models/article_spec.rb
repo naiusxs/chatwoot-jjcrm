@@ -29,6 +29,13 @@ RSpec.describe Article do
         expect(article.errors[:slug]).to include('is reserved')
       end
     end
+
+    it 'rejects a category that does not exist' do
+      article = create(:article, portal: portal_1, author: user, category: category_1)
+
+      expect(article.update(category_id: category_1.id + 1)).to be false
+      expect(article.errors[:category_id]).to include('is invalid')
+    end
   end
 
   describe 'translation families' do
@@ -134,7 +141,7 @@ RSpec.describe Article do
                        portal_id: portal_1.id, author_id: user.id)
       create(:article, category_id: category_1.id, slug: 'title-1', title: 'title 1', content: 'This is the content', portal_id: portal_1.id,
                        author_id: user.id)
-      create(:article, category_id: category_2.id, slug: 'title-2', title: 'title 2', portal_id: portal_2.id, author_id: user.id)
+      create(:article, locale: 'es', slug: 'title-2', title: 'title 2', portal_id: portal_2.id, author_id: user.id)
       create(:article, category_id: category_2.id, slug: 'title-3', title: 'title 3', portal_id: portal_1.id, author_id: user.id)
       create(:article, category_id: category_3.id, slug: 'title-6', title: 'title 6', portal_id: portal_2.id, author_id: user.id, status: :published)
       create(:article, category_id: category_2.id, slug: 'title-7', title: 'title 7', portal_id: portal_1.id, author_id: user.id, status: :published)

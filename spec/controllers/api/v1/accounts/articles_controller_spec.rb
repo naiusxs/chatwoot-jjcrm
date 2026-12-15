@@ -96,6 +96,19 @@ RSpec.describe 'Api::V1::Accounts::Articles', type: :request do
         end
       end
 
+      it 'rejects a category from another portal' do
+        other_category = create(:category, portal: create(:portal), locale: 'en')
+
+        expect do
+          post "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/articles",
+               params: { article: { title: 'MyTitle', content: 'This is my content.', author_id: agent.id, category_id: other_category.id } },
+               headers: admin.create_new_auth_token
+        end.not_to change(Article, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq('Category is invalid')
+      end
+
       it 'creates article even if category is not provided' do
         article_params = {
           article: {

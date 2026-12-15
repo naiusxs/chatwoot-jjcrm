@@ -110,6 +110,21 @@ RSpec.describe 'Api::V1::Accounts::Categories', type: :request do
         expect(json_response['message']).to eql('Locale should be unique in the category and portal')
       end
 
+      %i[parent_category_id associated_category_id].each do |attribute|
+        it "rejects a #{attribute} from another portal" do
+          other_category = create(:category, portal: create(:portal), locale: 'en')
+
+          expect do
+            post "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/categories",
+                 params: { category: { 'name' => 'Billing', 'slug' => 'billing', 'locale' => 'en', attribute => other_category.id } },
+                 headers: admin.create_new_auth_token
+          end.not_to change(Category.where(portal: portal), :count)
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['attributes']).to eq([attribute.to_s])
+        end
+      end
+
       it 'will throw an error slug presence' do
         category_params = {
           category: {

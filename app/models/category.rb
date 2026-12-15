@@ -59,6 +59,8 @@ class Category < ApplicationRecord
   validates :slug, presence: true
   validates :name, presence: true
   validate :allowed_locales
+  validate :parent_category_must_belong_to_portal, if: :will_save_change_to_parent_category_id?
+  validate :root_category_must_belong_to_portal, if: :will_save_change_to_associated_category_id?
   validates :locale, uniqueness: { scope: %i[slug portal_id],
                                    message: I18n.t('errors.categories.locale.unique') }
   accepts_nested_attributes_for :related_categories
@@ -103,6 +105,20 @@ class Category < ApplicationRecord
 
   def ensure_account_id
     self.account_id = portal&.account_id
+  end
+
+  def parent_category_must_belong_to_portal
+    return if parent_category_id.blank?
+    return if parent_category&.portal_id == portal_id
+
+    errors.add(:parent_category_id, :invalid)
+  end
+
+  def root_category_must_belong_to_portal
+    return if associated_category_id.blank?
+    return if root_category&.portal_id == portal_id
+
+    errors.add(:associated_category_id, :invalid)
   end
 
   def allowed_locales

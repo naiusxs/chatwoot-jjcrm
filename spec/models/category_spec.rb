@@ -26,6 +26,24 @@ RSpec.describe Category do
       category.update(locale: 'es')
       expect(category.errors.full_messages[0]).to eq("Locale es of category is not part of portal's [\"en\"].")
     end
+
+    %i[parent_category_id associated_category_id].each do |attribute|
+      it "rejects a #{attribute} that does not exist" do
+        category = create(:category, portal: portal)
+
+        expect(category.update(attribute => category.id + 1)).to be false
+        expect(category.errors[attribute]).to include('is invalid')
+      end
+
+      it "allows editing a category whose #{attribute} was deleted" do
+        linked_category = create(:category, portal: portal, slug: 'linked')
+        category = create(:category, portal: portal)
+        category.update!(attribute => linked_category.id)
+        linked_category.delete
+
+        expect(category.reload.update(name: 'Invoices')).to be true
+      end
+    end
   end
 
   describe 'search' do
