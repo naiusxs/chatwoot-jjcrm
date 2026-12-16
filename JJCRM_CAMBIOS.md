@@ -1,4 +1,4 @@
-# US3_CAMBIOS.md — Registro de cambios sobre Chatwoot CE
+# JJCRM_CAMBIOS.md — Registro de cambios sobre Chatwoot CE
 
 > Este archivo documenta cada cambio hecho al fork respecto a la versión oficial de Chatwoot.
 > Formato: fecha · archivo modificado · motivo.
@@ -9,7 +9,7 @@
 ## Base del fork
 
 - **Versión base:** v4.19.1
-- **Rama de trabajo:** `us3/main`
+- **Rama de trabajo:** `jjcrm/main`
 - **Upstream:** https://github.com/chatwoot/chatwoot.git
 
 ---
@@ -18,7 +18,7 @@
 
 | Fecha | Archivo | Qué se cambió | Por qué |
 |---|---|---|---|
-| 2026-12-16 | `US3_CAMBIOS.md` | Creación de este archivo | Seguimiento de cambios del fork |
+| 2026-12-16 | `JJCRM_CAMBIOS.md` | Creación de este archivo | Seguimiento de cambios del fork |
 
 ---
 
