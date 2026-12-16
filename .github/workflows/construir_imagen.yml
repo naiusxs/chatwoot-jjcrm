@@ -1,0 +1,38 @@
+# .github/workflows/construir_imagen.yml
+# Cada push a us3/main construye y publica la imagen Docker en Amazon ECR.
+# Requiere los secrets: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, ECR_REGISTRY
+
+name: Construir imagen US3
+
+on:
+  push:
+    branches: [us3/main]
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Login a ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Construir y publicar imagen
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -f docker/Dockerfile \
+            -t $ECR_REGISTRY/us3-chatwoot:$IMAGE_TAG \
+            -t $ECR_REGISTRY/us3-chatwoot:latest .
+          docker push $ECR_REGISTRY/us3-chatwoot:$IMAGE_TAG
+          docker push $ECR_REGISTRY/us3-chatwoot:latest
